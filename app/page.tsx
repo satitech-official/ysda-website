@@ -1459,7 +1459,10 @@ function Countdown() {
 }
 
 function EventsSection() {
-  const managedEvents = useManagedSection("events", events);
+  // Retire the old September course from the public listing, including cached CMS content.
+  const managedEvents = useManagedSection("events", events).filter(
+    (event) => event.title.trim().toLowerCase() !== "ysda football coach development course"
+  );
   const [status, setStatus] = useState("Upcoming");
   const [registrationEvent, setRegistrationEvent] = useState<EventItem | null>(null);
   // Keep the announced course visible even when remote CMS content predates it.
