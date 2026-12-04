@@ -1462,7 +1462,12 @@ function EventsSection() {
   const managedEvents = useManagedSection("events", events);
   const [status, setStatus] = useState("Upcoming");
   const [registrationEvent, setRegistrationEvent] = useState<EventItem | null>(null);
-  const filtered = managedEvents.filter((event) => event.status === status);
+  // Keep the announced course visible even when remote CMS content predates it.
+  const announcedCourse = events.find((event) => event.title === "D License Certification Course 2027");
+  const visibleEvents = announcedCourse && !managedEvents.some((event) => event.title === announcedCourse.title)
+    ? [announcedCourse, ...managedEvents]
+    : managedEvents.map((event) => event.title === announcedCourse?.title ? { ...event, image: announcedCourse.image } : event);
+  const filtered = visibleEvents.filter((event) => event.status === status);
 
   return (
     <section id="events" className="bg-field-lines py-20 sm:py-28">
@@ -1513,8 +1518,8 @@ function EventCard({ event, onRegister }: { event: EventItem; onRegister: () => 
 
   return (
     <motion.article whileHover={{ y: -8 }} className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-white shadow-sm">
-      <div className="relative h-56">
-        <SmartImage src={event.image} alt={event.title} className="object-cover" />
+      <div className={event.title === "D License Certification Course 2027" ? "relative aspect-[9/16] bg-slate-100" : "relative h-56"}>
+        <SmartImage src={event.image} alt={event.title} className={event.title === "D License Certification Course 2027" ? "object-contain" : "object-cover"} />
         <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-black text-ysdaBlue">
           {event.status}
         </span>
@@ -1533,8 +1538,8 @@ function EventCard({ event, onRegister }: { event: EventItem; onRegister: () => 
           <InfoRow icon={CheckCircle2} text={`Documents: ${event.documents}`} />
         </div>
         <div className="mt-auto grid gap-2 pt-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-          <PrimaryButton href="#contact" variant="blue">
-            View Details
+          <PrimaryButton href={event.title === "D License Certification Course 2027" ? resolvePublicAssetPath(event.image) : "#contact"} variant="blue">
+            {event.title === "D License Certification Course 2027" ? "View Poster" : "View Details"}
           </PrimaryButton>
           <PrimaryButton onClick={onRegister} variant="white" icon={Send}>
             Register Now
